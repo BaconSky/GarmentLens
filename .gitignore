@@ -1,0 +1,44 @@
+# Java / Gradle
+.gradle/
+build/
+out/
+target/
+bin/
+*.class
+hs_err_pid*
+replay_pid*
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.project
+.classpath
+.settings/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+*.local
+
+# Logs
+*.log
+logs/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# Internal / not for delivery
+project_owner_input.md
+garmentLens_prompts.txt
+
+# OS
+.DS_Store
+Thumbs.db

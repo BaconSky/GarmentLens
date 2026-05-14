@@ -1,0 +1,51 @@
+# GarmentLens — local development stack
+# Brings up Postgres + MinIO (with bucket bootstrap).
+# Backend runs locally via `./gradlew bootRun` for fast iteration.
+# To run everything in containers later, add a `backend` service that builds from backend/Dockerfile.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: garmentlens-postgres
+    environment:
+      POSTGRES_DB: garmentlens
+      POSTGRES_USER: garmentlens
+      POSTGRES_PASSWORD: garmentlens
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U garmentlens"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: garmentlens-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console (http://localhost:9001)
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: garmentlens-minio-init
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
+      mc mb --ignore-existing local/garments;
+      echo 'MinIO bucket ready';
+      "
+
+volumes:
+  postgres_data:
+  minio_data:
